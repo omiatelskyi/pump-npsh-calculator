@@ -1,6 +1,6 @@
 import unittest, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from npsh import npsha, SystemInput, water_vapour_pressure_kpa, margin_check
+from npsh import npsha, SystemInput, water_vapour_pressure_kpa, margin_check, operating_margin_table, max_allowable_temperature, required_suction_head_for_margin
 
 class TestNPSH(unittest.TestCase):
     def test_vapour_pressure_25c(self):
@@ -16,3 +16,14 @@ class TestNPSH(unittest.TestCase):
         self.assertFalse(margin_check(3.2, 3.0)["ok"])
 if __name__ == "__main__":
     unittest.main()
+
+class TestNPSHAdvanced(unittest.TestCase):
+    def test_margin_table_falls_with_temperature(self):
+        base=SystemInput(101.3,25.0,2.0,0.8); rows=operating_margin_table(3.0,[20,60,90],base)
+        self.assertGreater(rows[0]["margin_m"], rows[2]["margin_m"])
+    def test_max_temperature(self):
+        base=SystemInput(101.3,25.0,2.0,0.8); t=max_allowable_temperature(3.0,base)
+        self.assertIsNotNone(t); self.assertGreater(t,60)
+    def test_required_head(self):
+        base=SystemInput(101.3,25.0,2.0,0.8); h=required_suction_head_for_margin(12.0,base)
+        self.assertGreater(h, 2.0)
