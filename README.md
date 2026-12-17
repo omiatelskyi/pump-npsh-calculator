@@ -31,3 +31,9 @@ python -m unittest discover -v
 
 ## Author
 Oleksii Miatelskyi — Mechanical Engineer, Port Alberni, BC, Canada.
+
+## Extended analysis
+- NPSHa and margin table across operating temperatures
+- Maximum allowable liquid temperature for a required margin (bisection solve)
+- Required suction head to reach a target margin
+- Continuous integration runs the full test suite on every push
