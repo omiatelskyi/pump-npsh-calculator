@@ -42,3 +42,23 @@ def margin_check(npsha_m: float, npshr_m: float, min_margin_m: float = 0.5) -> d
     margin = npsha_m - npshr_m
     return {"margin_m": round(margin, 4), "ok": margin >= min_margin_m,
             "ratio": round(npsha_m / npshr_m, 3) if npshr_m else None}
+
+def operating_margin_table(npshr_m: float, temperatures_c, base: SystemInput):
+    """NPSHa and margin across operating temperatures."""
+    rows=[]
+    for t in temperatures_c:
+        r=npsha(SystemInput(base.atmospheric_pressure_kpa, t, base.static_suction_head_m, base.suction_friction_loss_m, base.fluid_density_kg_m3))
+        rows.append({"temperature_c": t, "npsha_m": r.npsha_m, "margin_m": round(r.npsha_m-npshr_m,4), "ok": r.npsha_m-npshr_m>=0.5})
+    return rows
+def max_allowable_temperature(npshr_m: float, base: SystemInput, lo: float = 5.0, hi: float = 99.0):
+    """Highest liquid temperature at which the required margin still holds."""
+    def ok(t): return npsha(SystemInput(base.atmospheric_pressure_kpa, t, base.static_suction_head_m, base.suction_friction_loss_m, base.fluid_density_kg_m3)).npsha_m - npshr_m >= 0.5
+    if not ok(lo): return None
+    for _ in range(40):
+        mid=(lo+hi)/2
+        if ok(mid): lo=mid
+        else: hi=mid
+    return round(lo,2)
+def required_suction_head_for_margin(npshr_m: float, base: SystemInput, margin_m: float = 0.5) -> float:
+    r=npsha(base); deficit=(npshr_m+margin_m)-r.npsha_m
+    return round(base.static_suction_head_m+max(deficit,0.0),4)
